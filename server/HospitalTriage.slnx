@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HospitalTriage.API/HospitalTriage.API.csproj" />
+    <Project Path="src/HospitalTriage.Application/HospitalTriage.Application.csproj" />
+    <Project Path="src/HospitalTriage.Domain/HospitalTriage.Domain.csproj" />
+    <Project Path="src/HospitalTriage.Infrastructure/HospitalTriage.Infrastructure.csproj" />
+  </Folder>
+</Solution>
