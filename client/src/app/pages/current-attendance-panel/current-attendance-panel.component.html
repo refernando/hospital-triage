@@ -1,0 +1,111 @@
+@if (isFullscreen()) {
+  <section
+    class="relative mx-auto flex min-h-[86vh] w-full max-w-6xl flex-col items-center justify-center gap-8 px-4"
+  >
+    <div
+      class="rounded-2xl border border-white/80 bg-white/85 px-8 py-4 shadow-lg backdrop-blur-sm"
+    >
+      <h1 class="font-[Sora] text-4xl font-bold uppercase tracking-[0.18em] text-slate-900">
+        Painel de chamada
+      </h1>
+    </div>
+
+    @if (loading()) {
+      <div class="h-[55vh] w-full animate-pulse rounded-[2.5rem] bg-slate-100"></div>
+    } @else if (currentAttendance(); as current) {
+      <div
+        class="w-full rounded-[2.5rem] border border-emerald-200 bg-emerald-50 p-14 text-center shadow-2xl shadow-emerald-100"
+      >
+        <p class="text-2xl font-semibold uppercase tracking-[0.3em] text-emerald-700">
+          Chamando agora
+        </p>
+        <p class="mt-6 font-[Sora] text-[11rem] leading-none font-extrabold text-emerald-900">
+          #{{ current.sequentialNumber }}
+        </p>
+        <p class="mt-6 text-5xl font-semibold text-slate-800">
+          {{ current.patient?.name ?? 'Paciente não identificado' }}
+        </p>
+      </div>
+    } @else {
+      <div
+        class="w-full rounded-[2.5rem] border border-dashed border-slate-300 bg-white/70 p-16 text-center text-4xl text-slate-500"
+      >
+        Nenhum atendimento em andamento no momento.
+      </div>
+    }
+
+    <div
+      class="fixed right-5 top-5 z-30 rounded-xl border border-slate-200 bg-white/92 p-3 shadow-xl backdrop-blur-sm"
+    >
+      <div class="flex flex-col gap-2">
+        <button
+          pButton
+          icon="pi pi-refresh"
+          label="Atualizar"
+          size="small"
+          [outlined]="true"
+          (click)="refreshNow()"
+        ></button>
+        <button
+          pButton
+          icon="pi pi-window-minimize"
+          label="Sair"
+          size="small"
+          severity="contrast"
+          (click)="toggleFullscreen()"
+        ></button>
+      </div>
+    </div>
+  </section>
+} @else {
+  <section class="mx-auto w-full max-w-4xl space-y-6">
+    <app-card
+      title="Painel de chamada"
+      subtitle="Exiba esta tela na TV do hospital para mostrar o atendimento atual."
+      icon="pi pi-bell"
+    >
+      <div class="mb-4 flex flex-wrap justify-end gap-3">
+        <button
+          pButton
+          icon="pi pi-refresh"
+          label="Atualizar agora"
+          [outlined]="true"
+          (click)="refreshNow()"
+        ></button>
+        <button
+          pButton
+          icon="pi pi-window-maximize"
+          label="Tela cheia"
+          severity="contrast"
+          (click)="toggleFullscreen()"
+        ></button>
+      </div>
+
+      @if (loading()) {
+        <div class="space-y-4">
+          <div class="h-8 w-44 animate-pulse rounded bg-slate-200"></div>
+          <div class="h-32 animate-pulse rounded-2xl bg-slate-100"></div>
+        </div>
+      } @else if (currentAttendance(); as current) {
+        <div class="rounded-3xl border border-emerald-200 bg-emerald-50 p-8 text-center">
+          <p class="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">
+            Chamando agora
+          </p>
+          <p class="mt-3 font-[Sora] text-7xl font-bold text-emerald-900">
+            #{{ current.sequentialNumber }}
+          </p>
+          <p class="mt-4 text-2xl font-semibold text-slate-800">
+            {{ current.patient?.name ?? 'Paciente não identificado' }}
+          </p>
+          <p class="mt-1 text-lg text-slate-600">Atendimento</p>
+        </div>
+      } @else {
+        <div
+          class="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500"
+        >
+          Nenhum atendimento em andamento no momento.
+        </div>
+      }
+    </app-card>
+  </section>
+}

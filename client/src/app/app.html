@@ -1,0 +1,13 @@
+<div
+  class="min-h-screen bg-[radial-gradient(circle_at_top_left,#ebf8ff_0,#f8fafc_38%,#fef3c7_100%)]"
+>
+  @if (!isPresentationMode()) {
+    <app-nav-bar />
+  }
+
+  <main [class]="mainContainerClasses()">
+    <router-outlet />
+  </main>
+
+  <p-toast position="bottom-right" />
+</div>

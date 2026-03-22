@@ -1,0 +1,52 @@
+<form
+  [formGroup]="form()"
+  (ngSubmit)="onSubmit()"
+  [ngClass]="compact() ? 'space-y-3' : 'grid grid-cols-1 gap-4 md:grid-cols-2'"
+>
+  <div [ngClass]="compact() ? '' : 'md:col-span-2'">
+    <label class="mb-2 block text-sm font-semibold text-slate-700">Nome completo</label>
+    <input pInputText formControlName="name" class="w-full" placeholder="Ex: Ana Paula Souza" />
+  </div>
+
+  <div>
+    <label class="mb-2 block text-sm font-semibold text-slate-700">Telefone</label>
+    <p-inputmask
+      formControlName="phone"
+      mask="(99) 99999-9999"
+      styleClass="w-full"
+      placeholder="(11) 99999-9999"
+    ></p-inputmask>
+  </div>
+
+  <div>
+    <label class="mb-2 block text-sm font-semibold text-slate-700">Sexo</label>
+    <p-select
+      [options]="genderOptions()"
+      optionLabel="label"
+      optionValue="value"
+      formControlName="gender"
+      class="w-full"
+    ></p-select>
+  </div>
+
+  <div [ngClass]="compact() ? '' : 'md:col-span-2'">
+    <label class="mb-2 block text-sm font-semibold text-slate-700">E-mail</label>
+    <input pInputText formControlName="email" class="w-full" placeholder="paciente@email.com" />
+  </div>
+
+  @if (showGenerateAttendance()) {
+    <div class="md:col-span-2 flex items-center rounded-xl bg-slate-50 p-3">
+      <p-check-box
+        formControlName="generateAttendance"
+        class="mr-2 h-4 w-4 rounded border-slate-300"
+        inputId="generateAttendance"
+        [binary]="true"
+      ></p-check-box>
+      <label class="text-sm font-medium text-slate-700" for="generateAttendance">
+        Gerar numero de atendimento automaticamente
+      </label>
+    </div>
+  }
+
+  <ng-content></ng-content>
+</form>

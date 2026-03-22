@@ -1,0 +1,19 @@
+<header class="sticky top-0 z-10 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
+  <div class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+    <a routerLink="/patients" class="group flex items-center gap-3">
+      <div
+        class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500 text-white shadow-md shadow-sky-200/70"
+      >
+        <i class="pi pi-shield"></i>
+      </div>
+      <div>
+        <p class="font-[Sora] text-lg font-semibold leading-none text-slate-900">Hospital Triage</p>
+      </div>
+    </a>
+
+    <p-menubar [model]="items" styleClass="border-none bg-transparent p-0" class="lg:block! hidden!"></p-menubar>
+
+    <p-button (click)="menu.toggle($event)" severity="secondary" outlined icon="pi pi-bars" class="lg:hidden! block!" />
+    <p-menu #menu [model]="items" [popup]="true" class="absolute lg:hidden! block!" appendTo="body" />
+  </div>
+</header>

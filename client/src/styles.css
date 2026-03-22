@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+@import 'primeicons/primeicons.css';
+
+:root {
+  --brand-ink: #0f172a;
+  --brand-muted: #475569;
+  --brand-accent: #0ea5e9;
+  --brand-accent-strong: #0284c7;
+  --brand-warm: #f97316;
+}
+
+html {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: 'Manrope', sans-serif;
+  color: var(--brand-ink);
+  background-color: #f8fafc;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Sora', sans-serif;
+}
+
+.brand-glass {
+  background: linear-gradient(145deg, rgb(255 255 255 / 88%), rgb(255 255 255 / 68%));
+  backdrop-filter: blur(10px);
+}
+
+.p-button {
+  font-weight: 700;
+}

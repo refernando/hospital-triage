@@ -1,0 +1,173 @@
+<section class="space-y-6">
+  <app-card
+    title="Fila de atendimento"
+    subtitle="Visualize a ordem de chegada e chame o próximo paciente conforme regra de fila."
+    icon="pi pi-megaphone"
+  >
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        pButton
+        icon="pi pi-refresh"
+        label="Atualizar fila"
+        [outlined]="true"
+        (click)="loadData()"
+      ></button>
+      <button
+        pButton
+        icon="pi pi-forward"
+        label="Chamar próximo"
+        [loading]="callingNext()"
+        severity="contrast"
+        (click)="callNextFromQueue()"
+      ></button>
+    </div>
+
+    @if (currentAttendance(); as current) {
+      <div class="mt-5 rounded-xl border border-orange-200 bg-orange-50 p-4">
+        <p class="text-xs uppercase tracking-widest text-orange-700">Paciente em atendimento</p>
+        <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="font-[Sora] text-3xl font-semibold text-orange-900">
+              #{{ current.sequentialNumber }}
+            </p>
+            <p class="text-slate-700">{{ current.patient?.name ?? 'Paciente não identificado' }}</p>
+          </div>
+          <app-status-tag [status]="current.status"></app-status-tag>
+        </div>
+
+        @if (loadingCurrentTriage()) {
+          <div class="mt-4 text-sm text-slate-600">Carregando dados da triagem...</div>
+        } @else if (currentTriage(); as triage) {
+          <div
+            class="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-orange-200 bg-white/70 p-3 text-sm md:grid-cols-2"
+          >
+            <div>
+              <p class="text-xs uppercase tracking-wide text-slate-500">Especialidade</p>
+              <p class="font-medium text-slate-800">{{ getSpecialtyLabel(triage.specialty) }}</p>
+            </div>
+            <div>
+              <p class="text-xs uppercase tracking-wide text-slate-500">Pressao arterial</p>
+              <p class="font-medium text-slate-800">{{ triage.bloodPressure }}</p>
+            </div>
+            <div>
+              <p class="text-xs uppercase tracking-wide text-slate-500">Peso</p>
+              <p class="font-medium text-slate-800">{{ triage.weight }} kg</p>
+            </div>
+            <div>
+              <p class="text-xs uppercase tracking-wide text-slate-500">Altura</p>
+              <p class="font-medium text-slate-800">{{ triage.height }} m</p>
+            </div>
+            <div class="md:col-span-2">
+              <p class="text-xs uppercase tracking-wide text-slate-500">Sintomas</p>
+              <p class="font-medium text-slate-800">{{ triage.symptoms }}</p>
+            </div>
+          </div>
+        } @else {
+          <div
+            class="mt-4 rounded-lg border border-dashed border-orange-300 bg-white/60 p-3 text-sm text-slate-600"
+          >
+            Triagem ainda nao registrada para este atendimento.
+          </div>
+        }
+      </div>
+    }
+
+    <p-table
+      [value]="waitingQueue()"
+      [loading]="loading()"
+      [scrollable]="true"
+      scrollDirection="horizontal"
+      responsiveLayout="stack"
+      styleClass="mt-5"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Senha</th>
+          <th>Paciente</th>
+          <th>Chegada</th>
+          <th>Status</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <td class="font-semibold text-slate-800">#{{ item.sequentialNumber }}</td>
+          <td>{{ item.patient?.name ?? 'Não informado' }}</td>
+          <td>{{ item.arrivalDateTime | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td><app-status-tag [status]="item.status"></app-status-tag></td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="4" class="py-6 text-center text-slate-500">
+            Nenhum paciente aguardando na fila neste momento.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </app-card>
+
+  <app-card
+    title="Histórico de atendimentos"
+    subtitle="Acompanhe todos os atendimentos e finalize os que estão em atendimento."
+    icon="pi pi-history"
+  >
+    <p-table
+      [value]="allAttendances()"
+      [loading]="loading()"
+      [scrollable]="true"
+      scrollDirection="horizontal"
+      responsiveLayout="stack"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Senha</th>
+          <th>Paciente</th>
+          <th>Chegada</th>
+          <th>Status</th>
+          <th class="w-44">Ações</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <td class="font-semibold text-slate-800">#{{ item.sequentialNumber }}</td>
+          <td>{{ item.patient?.name ?? 'Não informado' }}</td>
+          <td>{{ item.arrivalDateTime | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td><app-status-tag [status]="item.status"></app-status-tag></td>
+          <td>
+            @if (item.status === attendanceStatus.InAttendance) {
+              <div class="flex flex-wrap gap-2">
+                <button
+                  pButton
+                  size="small"
+                  icon="pi pi-check"
+                  label="Finalizar"
+                  [loading]="completing() === item.id"
+                  (click)="completeAttendance(item)"
+                ></button>
+                <button
+                  pButton
+                  size="small"
+                  icon="pi pi-times"
+                  label="Cancelar"
+                  severity="danger"
+                  [outlined]="true"
+                  [loading]="canceling() === item.id"
+                  (click)="cancelAttendance(item)"
+                ></button>
+              </div>
+            } @else {
+              <span class="text-xs text-slate-400">Sem ação</span>
+            }
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="5" class="py-6 text-center text-slate-500">
+            Nenhum atendimento registrado até o momento.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </app-card>
+</section>

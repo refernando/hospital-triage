@@ -1,0 +1,136 @@
+<section class="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+  <app-card
+    title="Registro de triagem"
+    subtitle="Informe sinais vitais, sintomas e especialidade para direcionamento clínico."
+    icon="pi pi-heart-fill"
+  >
+    <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div>
+        <label class="mb-2 block text-sm font-semibold text-slate-700">Atendimento</label>
+        <p-select
+          [options]="attendanceOptions"
+          optionLabel="label"
+          optionValue="value"
+          formControlName="attendanceId"
+          [loading]="loadingWaitingAttendances"
+          class="w-full"
+          placeholder="Selecione atendimento aguardando triagem"
+        ></p-select>
+        @if (waitingAttendancesError) {
+          <div class="mt-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+            {{ waitingAttendancesError }}
+            <button
+              pButton
+              type="button"
+              label="Tentar novamente"
+              size="small"
+              class="ml-3"
+              [text]="true"
+              (click)="loadWaitingAttendances()"
+            ></button>
+          </div>
+        }
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-semibold text-slate-700">Pressão arterial</label>
+        <input pInputText formControlName="bloodPressure" class="w-full" placeholder="120x80" />
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="mb-2 block text-sm font-semibold text-slate-700">Sintomas</label>
+        <textarea
+          pTextarea
+          formControlName="symptoms"
+          rows="4"
+          class="w-full"
+          placeholder="Descreva os sintomas reportados pelo paciente"
+        ></textarea>
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-semibold text-slate-700">Peso (kg)</label>
+        <p-inputnumber
+          formControlName="weight"
+          [min]="0.1"
+          [max]="999.99"
+          mode="decimal"
+          [minFractionDigits]="1"
+          [maxFractionDigits]="2"
+          class="w-full"
+        ></p-inputnumber>
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-semibold text-slate-700">Altura (m)</label>
+        <p-inputnumber
+          formControlName="height"
+          [min]="0.1"
+          [max]="3"
+          mode="decimal"
+          [minFractionDigits]="1"
+          [maxFractionDigits]="2"
+          class="w-full"
+        ></p-inputnumber>
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="mb-2 block text-sm font-semibold text-slate-700">Especialidade</label>
+        <p-select
+          [options]="specialtyOptions"
+          optionLabel="label"
+          optionValue="value"
+          formControlName="specialty"
+          class="w-full"
+          placeholder="Selecione a especialidade"
+        ></p-select>
+      </div>
+
+      <div class="md:col-span-2 pt-2">
+        <button pButton type="submit" [loading]="submitting" label="Registrar triagem"></button>
+      </div>
+    </form>
+  </app-card>
+
+  <app-card
+    title="Última triagem"
+    subtitle="Resumo do último registro realizado pela equipe."
+    icon="pi pi-clipboard"
+  >
+    @if (loadingLatestTriage) {
+      <div class="space-y-3">
+        <div class="h-6 w-32 animate-pulse rounded bg-slate-200"></div>
+        <div class="h-18 animate-pulse rounded-xl bg-slate-100"></div>
+        <div class="h-18 animate-pulse rounded-xl bg-slate-100"></div>
+        <div class="h-18 animate-pulse rounded-xl bg-slate-100"></div>
+      </div>
+    } @else if (lastTriage; as triage) {
+      <div class="space-y-3 text-sm text-slate-700">
+        <div class="rounded-xl bg-slate-50 p-4">
+          <p class="text-xs uppercase tracking-wide text-slate-500">Atendimento</p>
+          <p class="font-[Sora] text-2xl font-semibold text-slate-900">
+            #{{ triage.attendanceId }}
+          </p>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-4">
+          <p class="text-xs uppercase tracking-wide text-slate-500">Pressão arterial</p>
+          <p class="mt-1 text-lg font-semibold text-slate-900">{{ triage.bloodPressure }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-4">
+          <p class="text-xs uppercase tracking-wide text-slate-500">Sintomas</p>
+          <p class="mt-1">{{ triage.symptoms }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-4">
+          <p class="text-xs uppercase tracking-wide text-slate-500">Especialidade</p>
+          <p class="mt-1 text-lg font-semibold text-slate-900">
+            {{ getSpecialtyLabel(triage.specialty) }}
+          </p>
+        </div>
+      </div>
+    } @else {
+      <div class="rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-500">
+        Nenhuma triagem registrada nesta sessão.
+      </div>
+    }
+  </app-card>
+</section>
